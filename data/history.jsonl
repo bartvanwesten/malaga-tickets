@@ -259,3 +259,4 @@
 {"at": "2026-11-28T15:34+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-11-28T15:44+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-11-28T16:59+01:00", "event": "2466", "kind": "removed"}
+{"at": "2026-11-29T09:30+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
