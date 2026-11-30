@@ -1,6 +1,6 @@
 {
   "started": "2026-10-26T15:56+01:00",
-  "status_sent": "2026-11-23",
+  "status_sent": "2026-11-30",
   "failures": 0,
   "events": {
     "2304": {
@@ -214,11 +214,11 @@
       "removed_at": "2026-11-28T16:59+01:00"
     }
   },
-  "last_check": "2026-11-30T08:16+01:00",
+  "last_check": "2026-11-30T09:01+01:00",
   "coverage": {
-    "since": "2026-11-23T09:01+01:00",
-    "checks": 2036,
-    "longest_gap": 6
+    "since": "2026-11-30T09:01+01:00",
+    "checks": 0,
+    "longest_gap": 0
   },
   "last_error": "zo 29 nov 20:45: event grid not found: page layout changed?"
 }
