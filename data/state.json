@@ -214,10 +214,10 @@
       "removed_at": "2026-11-28T16:59+01:00"
     }
   },
-  "last_check": "2026-12-02T01:33+01:00",
+  "last_check": "2026-12-02T02:38+01:00",
   "coverage": {
     "since": "2026-11-30T09:01+01:00",
-    "checks": 494,
+    "checks": 507,
     "longest_gap": 6
   },
   "last_error": "di 1 dec 23:23: event grid not found: page layout changed?"
