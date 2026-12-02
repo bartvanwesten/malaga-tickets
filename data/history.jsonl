@@ -365,3 +365,4 @@
 {"at": "2026-12-02T23:15+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-12-02T23:25+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA ALTA: available"]}
 {"at": "2026-12-02T23:40+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA ALTA: uitverkocht"]}
+{"at": "2026-12-02T23:50+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
