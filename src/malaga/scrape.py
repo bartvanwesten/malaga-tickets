@@ -28,7 +28,9 @@ EVENT_LINK_RE = re.compile(r"/([a-z0-9.\-]+?)-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2
 
 
 class ScrapeError(RuntimeError):
-    pass
+    def __init__(self, message: str, page: str | None = None):
+        super().__init__(message)
+        self.page = page  # the HTML that couldn't be read, to see afterwards what the site showed
 
 
 class QueueActive(ScrapeError):
@@ -93,7 +95,7 @@ def parse_when(text: str) -> datetime | None:
 def parse_listing(html: str) -> list[Event]:
     tree = HTMLParser(html)
     if not tree.css_first(".gridGen, #contingut"):
-        raise ScrapeError("event grid not found: page layout changed?")
+        raise ScrapeError("event grid not found: page layout changed?", page=html)
     events = []
     for card in tree.css("div.gFitxaGen[id^='gFitxaGen_']"):
         when_text = _text(card.css_first(".dataE"))

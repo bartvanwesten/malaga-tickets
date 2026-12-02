@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 import httpx
 
 from . import mail as m
-from .config import (COMMIT_FLAG, END, FAIL_ALERT_AFTER, GAP_ALERT, HISTORY_FILE, STATE_FILE, STATUS_HOUR,
+from .config import (COMMIT_FLAG, END, FAIL_ALERT_AFTER, GAP_ALERT, HISTORY_FILE, MISSING_LIST_FILE, STATE_FILE, STATUS_HOUR,
                      STATUS_WEEKDAY, append_jsonl, now, read_json, write_json)
 from .scrape import QueueActive, ScrapeError, scrape
 from .track import fmt_dt, pattern, season_rows, update, upcoming_fixtures
@@ -101,6 +101,9 @@ def on_failure(state: dict, at: datetime, error: Exception, dry_run: bool) -> No
     state["last_error"] = f"{fmt_dt(at)}: {error}"
     log.warning("Check failed (%d in a row): %s", state["failures"], error)
     record([{"at": at.isoformat(timespec="minutes"), "kind": "error", "error": str(error)}], dry_run)
+    if getattr(error, "page", None) and not dry_run:  # keep the last unreadable page, e.g. before a big sale
+        stamp = at.isoformat(timespec="minutes")
+        MISSING_LIST_FILE.write_text(f"<!-- {stamp}: {error} -->\n{error.page}", encoding="utf-8")
     if state["failures"] == FAIL_ALERT_AFTER:
         deliver(m.failure_mail(FAIL_ALERT_AFTER, str(error)), m.recipients("STATUS_TO"), dry_run)
 

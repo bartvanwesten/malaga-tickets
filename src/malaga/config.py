@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 STATE_FILE = DATA_DIR / "state.json"
 HISTORY_FILE = DATA_DIR / "history.jsonl"
+MISSING_LIST_FILE = DATA_DIR / "missing-list.html"  # the last listing page without a match list
 COMMIT_FLAG = ROOT / ".commit-now"  # tells the workflow loop to commit data/ right away
 
 load_dotenv(ROOT / ".env")

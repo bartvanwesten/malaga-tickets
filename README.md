@@ -22,6 +22,8 @@ when stands sold out) and a prediction for when Betis tickets appear, from the m
 
 `data/state.json` holds what's been seen; `data/history.jsonl` logs every change (new, removed,
 kick-off moved, stand sold out, price change, gaps), for working out the pattern afterwards.
+`data/missing-list.html` keeps the last listing page that had no match list (on 2 Dec 2026 the
+site showed such a page for an hour before Barcelona went on sale), to see what the club shows then.
 
 ## Keeping it running
 

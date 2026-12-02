@@ -68,3 +68,21 @@ def test_a_crash_counts_as_a_failed_check(monkeypatch, tmp_path):
     assert main.main([]) == 0
     assert main.read_json(main.STATE_FILE)["failures"] == main.FAIL_ALERT_AFTER
     assert sent == ["Storing Málaga Ticketalert"]
+
+
+def test_a_page_without_match_list_is_kept(monkeypatch, tmp_path):
+    from malaga.scrape import parse_listing
+    monkeypatch.setattr(main, "MISSING_LIST_FILE", tmp_path / "missing-list.html")
+    def holding_page():
+        return parse_listing("<html><body><h1>Próximamente</h1></body></html>")
+    monkeypatch.setattr(main, "scrape", holding_page)
+    monkeypatch.setattr(main, "STATE_FILE", tmp_path / "state.json")
+    monkeypatch.setattr(main, "HISTORY_FILE", tmp_path / "history.jsonl")
+    monkeypatch.setattr(main, "COMMIT_FLAG", tmp_path / ".commit-now")
+    monkeypatch.setattr(main, "now", lambda: AT)
+    main.write_json(main.STATE_FILE, {"events": {}, "last_check": AT.isoformat(timespec="minutes"),
+                                      "status_sent": AT.date().isoformat()})
+    assert main.main([]) == 0
+    page = (tmp_path / "missing-list.html").read_text(encoding="utf-8")
+    assert "event grid not found" in page and "Próximamente" in page
+    assert (tmp_path / ".commit-now").exists()
