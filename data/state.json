@@ -223,7 +223,7 @@
       "when": "2026-12-12T18:30:00+01:00",
       "url": "https://entradas.malagacf.com/en/malaga-cf---fc-barcelona-20261212-1830",
       "button": "Purchase tickets",
-      "last_seen": "2026-12-02T22:30+01:00",
+      "last_seen": "2026-12-02T22:40+01:00",
       "listed": true,
       "areas": {
         "FONDO ALTO": [
@@ -247,7 +247,7 @@
           171.5
         ],
         "CURVA BAJA": [
-          "AVAILABLE",
+          "SOLD OUT",
           161.5
         ],
         "ANILLO INF CUBIERTO": [
@@ -314,10 +314,10 @@
       "first_area_sold_out": "2026-12-02T12:49+01:00"
     }
   },
-  "last_check": "2026-12-02T22:30+01:00",
+  "last_check": "2026-12-02T22:40+01:00",
   "coverage": {
     "since": "2026-11-30T09:01+01:00",
-    "checks": 749,
+    "checks": 751,
     "longest_gap": 6
   },
   "last_error": "wo 2 dec 22:20: event grid not found: page layout changed?"
