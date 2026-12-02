@@ -1,0 +1,97 @@
+<!-- 2026-12-02T15:09+01:00: event grid not found: page layout changed? -->
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cua virtual</title>
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex, nofollow" />
+
+<link href="css/theme.css" rel="stylesheet" type="text/css">
+<link href="css/estils.css" rel="stylesheet" type="text/css">
+<!--    <script src="https://cdn.lordicon.com/lordicon.js"></script>-->
+<script src="js/jquery.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/axios.min.js" integrity="sha512-v8+bPcpk4Sj7CKB11+gK/FnsbgQ15jTwZamnBf/xDmiQDcgOIYufBo6Acu1y30vrk8gg5su4x0CG3zfPaq5Fcg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/linear-regression.js"></script>
+<script src="js/moment.js"></script>
+<script src="api_endpoints.js"></script>
+<script src="js/lordicon.js"></script>
+<script src="js/waitingrooms.js"></script>
+</head>
+
+<body>
+    <main class="main">
+        
+        <div class="blocCua ">
+		<div class="blocCua__idioma"> <a href="javascript:;" id="idioma" class="btn-idioma"> <img src="images/ico-globe.svg" alt="" class="globe"> <span id="idiomaSeleccionado">Español</span> <img src="images/chevron-down.svg" alt="" class="chevron"> </a>
+			<ul class="drop-idioma">
+				<li data-lang='es'><a href="javascript:canviaIdioma('es');">Español</a></li>
+				<li data-lang='ca'><a href="javascript:canviaIdioma('ca');">Català</a></li>
+				<li data-lang='en'><a href="javascript:canviaIdioma('en');">English</a></li>
+				<li data-lang='lt'><a href="javascript:canviaIdioma('lt');">Lietuvių</a></li>
+			</ul>
+		</div>
+        <!-- SE MUESTRA DURATE LA COLA (INICIO)-->
+            <div class="blocCua__desc enCola">
+                <h1 class="blocCua__titol" data-tag="wr_title">Estás en la cola virtual</h1>
+                <p data-tag="wr_subtitle">Debido a la alta demanda, estás en una cola esperando turno para adquirir tus entradas. Cuando te toque tendrás 15 minutos para realizar la compra.</p>
+                <p class="blocCua__ajuda"><a href="javascript:abrirDialog();"><span data-tag="wr_what_is_a_queue">¿Qué es la cola virtual?</span></a></p>
+            </div>
+            <div class="blocCua__cua enCola">
+                <div class="blocCua__estat">
+                    <div class="blocCua__lloc">
+                        <span class="blocCua__etiqueta" data-tag="wr_front_you">Delante de ti</span>
+                        <span class="blocCua__valor" id="idLloc">&nbsp;</span>
+                    </div>
+                    <div class="blocCua__icon">
+                        <div class="icona">
+                            <lord-icon
+                                id="icon"
+                                src="js/line-queue.json"
+                                trigger="hover"
+                                colors="primary:#081f2d,secondary:#4C81AE"
+                                style="width:6rem;height:6rem">
+                            </lord-icon>
+                            <!--src="https://cdn.lordicon.com/fxccfeqq.json"-->
+                        </div>
+                    </div>
+                    <div class="blocCua__temps" id="bloqueTiempo" style="display: none">
+                        <span class="blocCua__etiqueta" data-tag="wr_estimated_time">Tiempo estimado</span>
+                        <span class="blocCua__valor" id="idTemps">&nbsp;</span>
+                    </div>
+                </div>
+                <div class="blocCua__barra">
+                    <div class="blocCua__contenedor">
+                        <div class="blocCua__carregat" id="idCarrega">
+                            <div class="blocCua__punt"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- SE MUESTRA DURATE LA COLA (FIN)-->
+            <!-- SE MUESTRA CUANDO ES TU TURNO (INICIO)-->
+            <div class="blocCua__desc tuTurno" id="idDesc">
+                <h1 class="blocCua__titol" data-tag="wr_your_turn">¡Ahora es tu turno!</h1>
+                <p data-tag="wr_time_reminder">Recuerda que dispones de 15 minutos para realizar la compra.</p>
+            </div>
+            <div class="blocCua__cua tuTurno">
+                <a href="javascript:enter_event_site()" id="btn_return_uri" class="blocCua__btn" aria-label="Botón de comprar entradas" data-aria="wr_buy_tickets" data-tag="wr_buy_tickets">COMPRAR ENTRADAS</a>
+                <p class="blocCua__ajuda"><span data-tag="wr_turn_begins_at">Tu turno comenzó a las</span> <strong id="idHora"></strong></p>
+            </div>
+            <!-- SE MUESTRA CUANDO ES TU TURNO (FIN)-->
+            <!--
+            <div class="blocCua__peu">
+                <div class="blocCua__upload"><span data-tag="wr_last_update">ÚLTIMA ACTUALIZACIÓN:</span> <span id="idUpload">20 seg</span></div>
+            </div>
+            -->
+        </div>
+    </main>
+
+    <dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+        <button id="closeButton" aria-label="Cerrar diálogo" data-aria="wr_close_dialog">&times;</button>
+        <h2 id="dialogTitle" data-tag="wr_what_is_a_queue">Qué es una cola virtual</h2>
+        <p id="dialogText" data-tag="wr_queue_explanation_1">Una <strong>cola virtual</strong> es un sistema digital que organiza y gestiona el acceso de los usuarios a una plataforma en línea de manera ordenada y equitativa. En lugar de permitir que todos los usuarios intenten acceder al mismo tiempo, lo que podría colapsar la página web, la cola virtual asigna un lugar en la fila a cada persona y les indica su posición y tiempo estimado de espera.</p>
+        <p  data-tag="wr_queue_explanation_2">Cuando llega el turno de un usuario, el sistema le permite entrar a la página de compra y realizar su transacción sin interferencias ni sobrecarga en el servidor. Este mecanismo ayuda a evitar caídas en la web, reduce la frustración de los compradores y garantiza que el proceso sea más justo y controlado. Una vez que concluyas tu tiempo en la cola virtual, podrás acceder al sitio para comprar las entradas del evento.</p>
+    </dialog>
+</body>
+</html>
