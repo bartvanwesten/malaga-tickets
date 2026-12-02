@@ -290,3 +290,4 @@
 {"at": "2026-12-02T13:54+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA BAJA: uitverkocht"]}
 {"at": "2026-12-02T14:19+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA ALTA ESQUINA: uitverkocht", "TRIBUNA ALTA CENTRAL: uitverkocht"]}
 {"at": "2026-12-02T14:39+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA MEDIA LATERAL: uitverkocht"]}
+{"at": "2026-12-02T14:59+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
