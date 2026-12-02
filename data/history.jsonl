@@ -351,3 +351,4 @@
 {"at": "2026-12-02T20:35+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-12-02T20:40+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA ALTA CENTRAL: uitverkocht"]}
 {"at": "2026-12-02T20:55+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
+{"at": "2026-12-02T21:05+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
