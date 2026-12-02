@@ -1,7 +1,7 @@
 {
   "started": "2026-10-26T15:56+01:00",
   "status_sent": "2026-11-30",
-  "failures": 3,
+  "failures": 4,
   "events": {
     "2304": {
       "first_seen": "2026-10-26T15:56+01:00",
@@ -314,11 +314,11 @@
       "first_area_sold_out": "2026-12-02T12:49+01:00"
     }
   },
-  "last_check": "2026-12-02T16:59+01:00",
+  "last_check": "2026-12-02T17:04+01:00",
   "coverage": {
     "since": "2026-11-30T09:01+01:00",
-    "checks": 682,
+    "checks": 683,
     "longest_gap": 6
   },
-  "last_error": "wo 2 dec 16:59: event grid not found: page layout changed?"
+  "last_error": "wo 2 dec 17:04: event grid not found: page layout changed?"
 }
