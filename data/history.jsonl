@@ -313,3 +313,4 @@
 {"at": "2026-12-02T16:39+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-12-02T16:44+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO ALTO: uitverkocht", "CURVA ALTA: uitverkocht", "CURVA MEDIA: uitverkocht", "ANILLO INF CUBIERTO: uitverkocht", "PREFERENCIA BAJA LATERAL: uitverkocht", "TRIBUNA MEDIA LATERAL: uitverkocht", "TRIBUNA BAJA ESQUINA: uitverkocht", "TRIBUNA BAJA LATERAL: uitverkocht"]}
 {"at": "2026-12-02T16:49+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
+{"at": "2026-12-02T16:54+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
