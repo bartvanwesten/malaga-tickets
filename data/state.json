@@ -1,7 +1,7 @@
 {
   "started": "2026-10-26T15:56+01:00",
   "status_sent": "2026-11-30",
-  "failures": 14,
+  "failures": 0,
   "events": {
     "2304": {
       "first_seen": "2026-10-26T15:56+01:00",
@@ -212,12 +212,112 @@
       },
       "first_area_sold_out": "2026-11-09T16:43+01:00",
       "removed_at": "2026-11-28T16:59+01:00"
+    },
+    "2533": {
+      "first_seen": "2026-12-02T12:49+01:00",
+      "baseline": false,
+      "not_before": "2026-12-02T12:44+01:00",
+      "title": "MÁLAGA CF - FC BARCELONA",
+      "venue": "LAROSALEDA",
+      "when_text": "Saturday, 12/12/2026 18:30",
+      "when": "2026-12-12T18:30:00+01:00",
+      "url": "https://entradas.malagacf.com/en/malaga-cf---fc-barcelona-20261212-1830",
+      "button": "Purchase tickets",
+      "last_seen": "2026-12-02T12:49+01:00",
+      "listed": true,
+      "areas": {
+        "FONDO ALTO": [
+          "AVAILABLE",
+          122.5
+        ],
+        "FONDO MEDIO": [
+          "BLOCKED",
+          152.5
+        ],
+        "FONDO BAJO": [
+          "AVAILABLE",
+          142.5
+        ],
+        "CURVA ALTA": [
+          "AVAILABLE",
+          132.5
+        ],
+        "CURVA MEDIA": [
+          "AVAILABLE",
+          171.5
+        ],
+        "CURVA BAJA": [
+          "AVAILABLE",
+          161.5
+        ],
+        "ANILLO INF CUBIERTO": [
+          "BLOCKED",
+          180.5
+        ],
+        "PREFERENCIA ALTA ESQUINA": [
+          "BLOCKED",
+          190.5
+        ],
+        "PREFERENCIA ALTA CENTRAL": [
+          "AVAILABLE",
+          210.5
+        ],
+        "PREFERENCIA MEDIA LATERAL": [
+          "AVAILABLE",
+          239.5
+        ],
+        "PREFERENCIA MEDIA CENTRAL": [
+          "AVAILABLE",
+          268.5
+        ],
+        "PREFERENCIA BAJA ESQUINA": [
+          "AVAILABLE",
+          200.5
+        ],
+        "PREFERENCIA BAJA LATERAL": [
+          "AVAILABLE",
+          229.5
+        ],
+        "PREFERENCIA BAJA CENTRAL": [
+          "SOLD OUT",
+          258.5
+        ],
+        "TRIBUNA ALTA ESQUINA": [
+          "AVAILABLE",
+          220.5
+        ],
+        "TRIBUNA ALTA CENTRAL": [
+          "AVAILABLE",
+          278.5
+        ],
+        "TRIBUNA MEDIA LATERAL": [
+          "BLOCKED",
+          291.5
+        ],
+        "TRIBUNA MEDIA CENTRAL": [
+          "SOLD OUT",
+          302.5
+        ],
+        "TRIBUNA BAJA ESQUINA": [
+          "BLOCKED",
+          249.5
+        ],
+        "TRIBUNA BAJA LATERAL": [
+          "BLOCKED",
+          286.5
+        ],
+        "TRIBUNA BAJA CENTRAL": [
+          "SOLD OUT",
+          297.5
+        ]
+      },
+      "first_area_sold_out": "2026-12-02T12:49+01:00"
     }
   },
-  "last_check": "2026-12-02T12:44+01:00",
+  "last_check": "2026-12-02T12:49+01:00",
   "coverage": {
     "since": "2026-11-30T09:01+01:00",
-    "checks": 630,
+    "checks": 631,
     "longest_gap": 6
   },
   "last_error": "wo 2 dec 12:44: event grid not found: page layout changed?"
