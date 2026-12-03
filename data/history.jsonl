@@ -372,3 +372,4 @@
 {"at": "2026-12-03T08:21+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA ALTA: uitverkocht"]}
 {"at": "2026-12-03T09:16+01:00", "kind": "error", "error": "event grid not found: page layout changed?"}
 {"at": "2026-12-03T09:31+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA MEDIA: available"]}
+{"at": "2026-12-03T09:51+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA MEDIA LATERAL: available"]}
