@@ -177,12 +177,14 @@ def check_union(us: dict, at: datetime, dry_run: bool, test: bool) -> Found:
     us["failures"] = 0
     stamp = at.isoformat(timespec="minutes")
     history = []
+    moved = None  # a mail when Union – Antwerp's day or kick-off changed
     checked = us.get("fixture_checked")
     if test or not checked or at - datetime.fromisoformat(checked) >= FIXTURE_EVERY:
         if fx := un.fixture(http, at.date()):
             now_fx = {"day": fx.day.isoformat(), "kickoff": fx.kickoff}
             if us.get("fixture") and us["fixture"] != now_fx:
                 history.append({"at": stamp, "kind": "union_fixture", **now_fx})
+                moved = m.union_fixture_mail(un.saved_fixture(us), fx)
             us["fixture"] = now_fx
         us["fixture_checked"] = stamp
     fx = un.saved_fixture(us)
@@ -198,9 +200,8 @@ def check_union(us: dict, at: datetime, dry_run: bool, test: bool) -> Found:
     history += rows
     if first:
         return m.union_welcome_mail(us, fx), history
-    if new or public:
-        return m.union_new_mail(new, public, fx), history
-    return None, history
+    found = m.union_new_mail(new, public, fx) if new or public else None
+    return m.combine([found, moved]), history
 
 
 def guarded(name: str, run, on_error) -> tuple[Found, bool]:

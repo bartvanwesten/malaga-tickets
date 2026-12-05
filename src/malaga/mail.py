@@ -584,6 +584,28 @@ def union_new_mail(new: list[u.Product], public: list[u.Product], fx: u.Fixture 
     return mail.add(row("", "padding:32px 0 0"), "")
 
 
+def union_fixture_mail(old: u.Fixture | None, fx: u.Fixture) -> Mail:
+    """Union's calendar changed the day or kick-off of Union – Antwerp."""
+    when = f"{long_date(fx.day)} om {fx.kickoff} uur" if fx.kickoff else long_date(fx.day)
+    moved = old is not None and old.day != fx.day
+    if moved:
+        title = f"Union – Antwerp verplaatst naar {long_date(fx.day)}"
+        sub = f"Eerst stond de wedstrijd op {long_date(old.day)}."
+    else:
+        title = f"Union – Antwerp: {when}" if fx.kickoff else f"Union – Antwerp op {when}"
+        sub = "De aftrap is bekend." if fx.kickoff else "De aftrap staat weer open."
+    sub += (f" De aftrap is om {fx.kickoff} uur." if moved and fx.kickoff
+            else " De aftrap is nog niet bekend." if moved else "")
+    mail = Mail(f"Nieuw online bij Union: Antwerp op {when}", sub, clubs=frozenset({UNION}))
+    mail.add(*hero("Datum gewijzigd" if moved else "Aftrap bekend" if fx.kickoff else "Kalender gewijzigd",
+                   title, sub))
+    mail.add(*paragraph("De kalender van Union is aangepast. Deze mail gaat alleen over de datum en de aftrap. "
+                        "Komen er kaarten in de winkel, dan krijg je een aparte mail."))
+    for block in presale_info(fx):
+        mail.add(*block)
+    return mail.add(row("", "padding:32px 0 0"), "")
+
+
 def union_table(ustate: dict) -> tuple[str, str]:
     """The matches that came into the shop since the start, in order of appearance."""
     seen = sorted((s for s in ustate.get("products", {}).values() if not s.get("baseline")),

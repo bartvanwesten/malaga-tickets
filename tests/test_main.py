@@ -143,6 +143,23 @@ def test_both_clubs_in_one_mail(monkeypatch, tmp_path):
     assert "Nieuw online bij Union: Union – KAA Gent" in sent[0]
 
 
+def test_union_mails_when_antwerp_is_rescheduled(monkeypatch, tmp_path):
+    union_shop(monkeypatch, [GENT])
+    union = {"products": {"9809": {"name": GENT.name, "category": GENT.category, "first_seen": "2026-12-05T13:30",
+                                   "baseline": True, "listed": True}},
+             "fixture": {"day": "2027-04-17", "kickoff": None}}
+    saved, sent = run(monkeypatch, tmp_path, quiet_state(union=union))
+    assert sent == []  # same day, no kick-off yet: nothing to say
+
+    monkeypatch.setattr(main.un, "fixture", lambda http, today: Fixture(date(2027, 4, 18), "18:30"))
+    saved, sent = run(monkeypatch, tmp_path, quiet_state(union={**saved["union"], "fixture_checked": None}))
+    assert sent == ["Nieuw online bij Union: Antwerp op zondag 18 april 2027 om 18:30 uur"]
+    assert saved["union"]["fixture"] == {"day": "2027-04-18", "kickoff": "18:30"}
+
+    saved, sent = run(monkeypatch, tmp_path, quiet_state(union={**saved["union"], "fixture_checked": None}))
+    assert sent == []  # once only
+
+
 def test_a_union_failure_leaves_malaga_alone(monkeypatch, tmp_path):
     monkeypatch.setattr(main, "check_union", REAL_CHECK_UNION)
     monkeypatch.setattr(main.un, "client", lambda: None)

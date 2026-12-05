@@ -94,6 +94,18 @@ def test_union_mails():
     assert "entradas.malagacf.com" not in plain.text
 
 
+def test_union_fixture_mails():
+    moved = m.union_fixture_mail(FIXTURE, u.Fixture(date(2027, 4, 18), None))
+    kickoff = m.union_fixture_mail(FIXTURE, u.Fixture(date(2027, 4, 17), "20:45"))
+    for mail in (moved, kickoff):
+        assert forwarded(mail.subject), mail.subject
+    assert moved.subject == "Nieuw online bij Union: Antwerp op zondag 18 april 2027"
+    assert "Union – Antwerp verplaatst naar zondag 18 april 2027" in moved.text
+    assert "Eerst stond de wedstrijd op zaterdag 17 april 2027. De aftrap is nog niet bekend." in moved.text
+    assert kickoff.subject == "Nieuw online bij Union: Antwerp op zaterdag 17 april 2027 om 20:45 uur"
+    assert "De aftrap is bekend." in kickoff.text
+
+
 def test_combined_mail():
     state = {}
     update(state, [BETIS], NOW)
