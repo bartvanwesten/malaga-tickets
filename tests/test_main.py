@@ -1,12 +1,33 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+
+import pytest
 
 from malaga import main
 from malaga.config import TZ
-from malaga.scrape import Event
+from malaga.scrape import Event, ScrapeError
+from malaga.union import Fixture, Product
 
 AT = datetime(2026, 11, 9, 15, 0, tzinfo=TZ)
 ATHLETIC = Event("2466", "MÁLAGA CF - ATHLETIC CLUB", "LAROSALEDA", "Saturday, 28/11/2026 16:15",
                  datetime(2026, 11, 28, 16, 15, tzinfo=TZ), "https://x/athletic", "Purchase tickets", [])
+
+
+REAL_CHECK_UNION = main.check_union
+GENT = Product("9809", "RUSG - KAA Gent", "Home Matches", 0, False)
+ANTWERP = Product("12001", "RUSG - Royal Antwerp FC", "Home Matches", 0, False)
+
+
+@pytest.fixture(autouse=True)
+def quiet_union(monkeypatch):
+    """The Málaga tests run without the Union watch; the Union tests switch it back on."""
+    monkeypatch.setattr(main, "check_union", lambda *a, **k: (None, []))
+
+
+def union_shop(monkeypatch, products):
+    monkeypatch.setattr(main, "check_union", REAL_CHECK_UNION)
+    monkeypatch.setattr(main.un, "client", lambda: None)
+    monkeypatch.setattr(main.un, "scrape", lambda http, known: list(products))
+    monkeypatch.setattr(main.un, "fixture", lambda http, today: Fixture(date(2027, 4, 17), None))
 
 
 def run(monkeypatch, tmp_path, state, at=AT, events=(ATHLETIC,)):
@@ -86,3 +107,67 @@ def test_a_page_without_match_list_is_kept(monkeypatch, tmp_path):
     page = (tmp_path / "missing-list.html").read_text(encoding="utf-8")
     assert "event grid not found" in page and "Próximamente" in page
     assert (tmp_path / ".commit-now").exists()
+
+
+def quiet_state(at=AT, **extra):
+    before = (at - timedelta(minutes=5)).isoformat(timespec="minutes")
+    return {"events": {"2466": {**ATHLETIC.to_dict(), "first_seen": before, "baseline": False, "listed": True,
+                                "areas": {}}},
+            "last_check": before, "status_sent": at.date().isoformat(), **extra}
+
+
+def test_union_first_run_welcomes_then_mails_new_matches(monkeypatch, tmp_path):
+    union_shop(monkeypatch, [GENT])
+    saved, sent = run(monkeypatch, tmp_path, quiet_state())
+    assert sent == ["Union Ticketalert staat aan"]
+    assert saved["union"]["products"]["9809"]["baseline"] is True
+    assert saved["union"]["fixture"] == {"day": "2027-04-17", "kickoff": None}
+
+    union_shop(monkeypatch, [GENT, ANTWERP])
+    saved, sent = run(monkeypatch, tmp_path, {**quiet_state(), "union": saved["union"]})
+    assert sent == ["Antwerp-alarm! Nieuw online bij Union: Union – Royal Antwerp FC"]
+    assert saved["union"]["products"]["12001"]["baseline"] is False
+    assert (tmp_path / ".commit-now").exists()
+
+
+def test_both_clubs_in_one_mail(monkeypatch, tmp_path):
+    union_shop(monkeypatch, [GENT])
+    union = {"products": {}, "fixture": {"day": "2027-04-17", "kickoff": None},
+             "fixture_checked": AT.isoformat(timespec="minutes")}
+    state = {**quiet_state(), "union": union}
+    del state["events"]["2466"]
+    state["events"]["1"] = {"listed": False, "title": "x", "first_seen": state["last_check"]}
+    saved, sent = run(monkeypatch, tmp_path, state)
+    assert len(sent) == 1, sent
+    assert sent[0].startswith("Málaga + Union: Nieuw online: Málaga CF – Athletic Club")
+    assert "Nieuw online bij Union: Union – KAA Gent" in sent[0]
+
+
+def test_a_union_failure_leaves_malaga_alone(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "check_union", REAL_CHECK_UNION)
+    monkeypatch.setattr(main.un, "client", lambda: None)
+    def down(http, known):
+        raise ScrapeError("Union: HTTP 503")
+    monkeypatch.setattr(main.un, "scrape", down)
+    state = quiet_state(union={"products": {}, "failures": main.FAIL_ALERT_AFTER - 1})
+    state["events"] = {"1": {"listed": False, "title": "x", "first_seen": state["last_check"]}}
+    saved, sent = run(monkeypatch, tmp_path, state)
+    assert sent == ["Storing Union Ticketalert", "Nieuw online: Málaga CF – Athletic Club · za 28 nov 16:15"]
+    assert saved["union"]["failures"] == main.FAIL_ALERT_AFTER
+    assert saved["failures"] == 0
+
+
+def test_malaga_stops_after_its_weekend_and_union_goes_on(monkeypatch, tmp_path):
+    at = datetime(2027, 3, 1, 10, 0, tzinfo=TZ)
+    union_shop(monkeypatch, [GENT])
+    state = quiet_state(at, union={"products": {}, "fixture_checked": at.isoformat(timespec="minutes")})
+    saved, sent = run(monkeypatch, tmp_path, state, at=at, events=())
+    assert len(sent) == 1 and sent[0].startswith("Málaga + Union: Málaga Ticketalert gestopt"), sent
+    assert "Nieuw online bij Union: Union – KAA Gent" in sent[0]
+    assert saved["finished"]
+
+    at = datetime(2027, 4, 19, 10, 0, tzinfo=TZ)
+    saved, sent = run(monkeypatch, tmp_path, {**saved, "last_check": (at - timedelta(minutes=5)).isoformat()}, at=at)
+    assert sent == ["Union Ticketalert gestopt"]
+    saved, sent = run(monkeypatch, tmp_path, saved, at=at + timedelta(minutes=5))
+    assert sent == []

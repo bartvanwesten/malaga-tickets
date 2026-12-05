@@ -35,6 +35,13 @@ HOME_FIXTURES = [
     (25, date(2027, 2, 21), "Real Betis", "BETIS"),
 ]
 
+# Union Saint-Gilloise (Brussels): the second watch, for Union – Antwerp in the weekend of
+# 16-18 Apr 2027. Union's calendar (Dec 2026) has it on Sat 17 Apr with the kick-off not fixed yet.
+UNION_TARGET = "ANTWERP"
+UNION_TARGET_FROM = date(2027, 4, 16)
+UNION_TARGET_TO = date(2027, 4, 18)
+UNION_END = date(2027, 4, 19)
+
 # The workflow checks every 5 minutes (see .github/workflows/check.yml).
 CHECK_EVERY = timedelta(minutes=5)
 GAP_ALERT = timedelta(minutes=45)  # longer without a check: mail STATUS_TO, checks were not running

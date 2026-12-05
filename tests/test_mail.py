@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from malaga import mail as m
+from malaga import union as u
 from malaga.config import TZ
 from malaga.main import status_due
 from malaga.scrape import Area, Event
@@ -63,6 +64,43 @@ def test_forwarding_rule_subjects():
                  m.queue_mail(), m.finished_mail(*parts(state))):
         assert forwarded(mail.subject), mail.subject
     coverage = {"since": "2027-02-01T09:00+01:00", "checks": 2000, "longest_gap": 12}
-    for mail in (m.status_mail(*parts(state), 0, None, coverage), m.failure_mail(6, "x"), m.recovered_mail(6),
+    union = {"products": {"9809": {"name": "RUSG - KAA Gent", "category": "Home Matches", "first_seen": NOW.isoformat(),
+                                   "baseline": False, "listed": True}}}
+    for mail in (m.status_mail(parts(state), (union, None, None), 0, None, coverage), m.failure_mail(6, "x"),
+                 m.recovered_mail(6), m.failure_mail(6, "x", "Union"), m.recovered_mail(6, "Union"),
                  m.gap_mail(datetime(2027, 2, 8, 1, 0, tzinfo=TZ), NOW)):
         assert not forwarded(mail.subject), mail.subject
+
+
+GENT = u.Product("9809", "RUSG - KAA Gent", "Home Matches", 0, False)
+ANTWERP = u.Product("12001", "RUSG - Royal Antwerp FC", "Home Matches", 0, True)
+FIXTURE = u.Fixture(date(2027, 4, 17), None)
+
+
+def test_union_mails():
+    welcome = m.union_welcome_mail({"products": {"9809": {"listed": True}}}, FIXTURE)
+    plain = m.union_new_mail([GENT], [], FIXTURE)
+    alarm = m.union_new_mail([GENT, ANTWERP], [], FIXTURE)
+    public = m.union_new_mail([], [ANTWERP], u.Fixture(date(2027, 4, 17), "18:30"))
+    for mail in (welcome, plain, alarm, public, m.union_finished_mail({}, FIXTURE)):
+        assert forwarded(mail.subject), mail.subject
+        assert "UNION SG" in mail.html and "ticketing.rusg.brussels" in mail.text
+    assert plain.subject == "Nieuw online bij Union: Union – KAA Gent"
+    assert alarm.subject == "Antwerp-alarm! Nieuw online bij Union: Union – Royal Antwerp FC (+1)"
+    assert public.subject == "Antwerp-alarm! Nieuw online bij Union: Union – Royal Antwerp FC nu zichtbaar voor iedereen"
+    assert "zaterdag 17 april 2027. De aftrap is nog niet bekend." in plain.text
+    assert "zaterdag 17 april 2027 om 18:30 uur" in public.text
+    assert 'href="https://rusg.brussels/en/membership-union-faq"' in plain.html
+    assert "entradas.malagacf.com" not in plain.text
+
+
+def test_combined_mail():
+    state = {}
+    update(state, [BETIS], NOW)
+    malaga = m.new_events_mail([BETIS], [], *parts(state))
+    both = m.combine([malaga, None, m.union_new_mail([GENT], [], FIXTURE)])
+    assert both.subject.startswith("Málaga + Union: Betis-kaarten online")
+    assert "MÁLAGA + UNION" in both.html
+    assert "entradas.malagacf.com" in both.text and "ticketing.rusg.brussels" in both.text
+    assert m.combine([malaga, None]) is malaga
+    assert m.combine([None]) is None

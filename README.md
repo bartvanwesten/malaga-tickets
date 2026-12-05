@@ -3,19 +3,26 @@
 Checks [entradas.malagacf.com](https://entradas.malagacf.com/?idioma=EN&act=1) every 5 minutes
 (GitHub Actions) and emails when a new match goes on sale. The weekend we're after is
 **Málaga – Real Betis, matchday 25, 19–22 Feb 2027**: that match gets an alarm mail, plus mails when
-its stands sell out or it disappears. The checks stop after that weekend.
+its stands sell out or it disappears. The Málaga checks stop after that weekend (23 Feb 2027).
+
+The same check also watches **Union Saint-Gilloise** (Brussels) for **Union – Antwerp, weekend of
+16–18 Apr 2027**, through [ticketing.rusg.brussels](https://ticketing.rusg.brussels/), until
+19 Apr 2027. When both clubs have news in one check, it goes out as one mail
+(*Málaga + Union: …*). Union mails carry a short note on how Union sells tickets (members first,
+open sale a week before, verified account) with links.
 
 What gets mailed:
 
 | Mail | To | When |
 |---|---|---|
-| Welcome (*staat aan*) | `MAIL_TO` | first run (and `test` mode) |
-| New match online (*Nieuw online*) | `MAIL_TO` | any new event on the site |
+| Welcome (*staat aan*) | `MAIL_TO` | first run per club (and `test` mode) |
+| New match online (*Nieuw online*) | `MAIL_TO` | any new event on the Málaga site |
 | Betis (*Betis-kaarten online* / *Update … Betis*) | `MAIL_TO` | Betis appears, changes, sells out, or disappears |
-| Waiting room (*Wachtrij*) | `MAIL_TO` | the site queues visitors (big sale), once a day |
+| Union (*Nieuw online bij Union*) | `MAIL_TO` | a new home, European or cup match in Union's shop, and again when it gets a box on the shop's public front page; *Antwerp-alarm!* in front for Antwerp |
+| Waiting room (*Wachtrij*) | `MAIL_TO` | the Málaga site queues visitors (big sale), once a day |
 | Weekly status | `STATUS_TO` | Mondays from 09:00, with checks done vs. expected and the longest gap. **No Monday mail = something's broken** |
 | Gap (*Onderbreking*) | `STATUS_TO` | a check finds the previous one was more than 45 minutes ago |
-| Failing / recovered | `STATUS_TO` | after 12 failed checks in a row (~1 hour; a crash counts too), and when it works again |
+| Failing / recovered | `STATUS_TO` | after 12 failed checks in a row (~1 hour; a crash counts too), and when it works again; counted per club |
 
 Every mail has the season so far (when each home match went online, how many days before kick-off,
 when stands sold out) and a prediction for when Betis tickets appear, from the median lead time.
@@ -45,12 +52,26 @@ So the checks no longer hang on cron:
 State is committed at once when a mail went out or something changed, otherwise hourly and at
 hand-over. Manual `test` / `dry-run` / `status` runs work alongside the loop and change nothing.
 
-## How the site works
+## How the sites work
 
-Koobin ticketing. Each request bounces through a waiting room (`queue.koobin.com`) that sets a
-cookie; with a cookie jar the redirect passes instantly. When it really queues, the scraper reports
-that instead. The grid lists one `gFitxaGen_<id>` card per event; each match page lists the stand
-areas with AVAILABLE / SOLD OUT and the (dynamic) price.
+**Málaga.** Koobin ticketing. Each request bounces through a waiting room (`queue.koobin.com`) that
+sets a cookie; with a cookie jar the redirect passes instantly. When it really queues, the scraper
+reports that instead. Sometimes Koobin serves the waiting room page (*Cua virtual*) on the listing
+address itself (3–4 Dec 2026); that counts as the waiting room too, not as a failure. The grid lists
+one `gFitxaGen_<id>` card per event; each match page lists the stand areas with AVAILABLE / SOLD OUT
+and the (dynamic) price.
+
+**Union.** Roboticket shop; buying needs a login, but three things are public. The product list per
+shop category (`POST /MainPageCategory/GetActiveCategories`) gets a new product id when the club
+puts a match in the shop; past matches stay in it for months, so only new ids count. Away trips,
+youth and membership are skipped. Each product's name comes from
+`/Stadium/GetPixelViewContentData?eventId=<id>`. The front page for visitors who aren't logged in
+is a static layout file with one box per product: in Dec 2026 the home matches had none and the
+away match in Lyon had one, so a box most likely means everyone can see (and buy) the match. The
+shop doesn't say who may buy, so the first mail most likely marks the members' presale. Union's
+news page posts ticket news only for cup and European matches, so it isn't used. The
+[calendar](https://rusg.brussels/en/calendar) gives the date and kick-off of Union – Antwerp, read
+hourly; a kick-off at midnight UTC is its placeholder for "not fixed yet".
 
 ## Setup
 

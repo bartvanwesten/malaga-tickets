@@ -2,7 +2,8 @@
 
 The HTML is table-based with inline styles only, which is what Outlook and Gmail render reliably.
 Subjects keep the words the Outlook forwarding rule matches on: staat aan, Nieuw online, Betis,
-Wachtrij, gestopt (and status/failure mails avoid them).
+Wachtrij, gestopt (and status/failure mails avoid them). When both clubs have news in one check,
+their mails are joined into one (combine).
 
 Sending: SMTP when SMTP_USER/SMTP_PASSWORD are set (e.g. Gmail with an app password), which
 reaches every address in MAIL_TO. Otherwise Resend's test sender, which only delivers to the
@@ -21,7 +22,9 @@ from email.utils import formataddr
 
 import httpx
 
-from .config import CHECK_EVERY, GAP_ALERT, HOME_FIXTURES, LISTING_URL, TARGET_FROM, TARGET_TO, now
+from . import union as u
+from .config import (CHECK_EVERY, GAP_ALERT, HOME_FIXTURES, LISTING_URL, TARGET_FROM, TARGET_TO, UNION_TARGET_TO,
+                     now)
 from .scrape import Event
 from .track import (DAYS, MONTHS, SOLD_OUT, Pattern, Row, display, fixture_of, fmt_date, fmt_dt, fmt_price,
                     is_target, venue_name)
@@ -29,7 +32,7 @@ from .track import (DAYS, MONTHS, SOLD_OUT, Pattern, Row, display, fixture_of, f
 log = logging.getLogger(__name__)
 
 RESEND_URL = "https://api.resend.com/emails"
-SENDER_NAME = "Málaga Ticketalert"
+SENDER_NAME = "Málaga + Union Ticketalert"
 RESEND_SENDER = f"{SENDER_NAME} <onboarding@resend.dev>"
 RETRIES = 3
 
@@ -51,6 +54,12 @@ GREEN_SOFT = "#e7f6ec"
 AMBER = "#b45309"
 AMBER_SOFT = "#fdf3e1"
 
+MALAGA, UNION = "malaga", "union"
+BRAND = {frozenset({MALAGA}): "MÁLAGA CF", frozenset({UNION}): "UNION SG",
+         frozenset({MALAGA, UNION}): "MÁLAGA + UNION"}
+UNION_FAQ_URL = "https://rusg.brussels/en/membership-union-faq"
+UNION_TICKETING_URL = "https://rusg.brussels/en/ticketing"
+
 DAY_NAMES = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
 MONTH_NAMES = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september",
                "oktober", "november", "december"]
@@ -66,6 +75,10 @@ def esc(s) -> str:
 
 def long_date(d: date | datetime) -> str:
     return f"{DAY_NAMES[d.weekday()]} {d.day} {MONTH_NAMES[d.month - 1]} {d.year}"
+
+
+def link_host(url: str) -> str:
+    return url.split("//", 1)[-1].split("/", 1)[0]
 
 
 def table(inner: str, style: str = "", width: str = "100%") -> str:
@@ -97,15 +110,26 @@ class Mail:
     subject: str
     preheader: str = ""
     blocks: list[tuple[str, str]] = field(default_factory=list)  # (html row, text)
+    clubs: frozenset = frozenset({MALAGA})  # whose watch the mail is about: brand and footer
 
     def add(self, html_part: str, text_part: str) -> "Mail":
         self.blocks.append((html_part, text_part))
         return self
 
+    def footer_lines(self) -> list[tuple[str, str, str]]:
+        """(text before the link, link, text after) per club."""
+        out = []
+        if MALAGA in self.clubs:
+            out.append(("Málaga: automatische controle van ", LISTING_URL,
+                        f", elke 5 minuten, tot en met {long_date(TARGET_TO)}."))
+        if UNION in self.clubs:
+            out.append(("Union: automatische controle van ", u.SHOP_URL,
+                        f", elke 5 minuten, tot en met {long_date(UNION_TARGET_TO)}."))
+        return out
+
     @property
     def text(self) -> str:
-        footer = (f"Málaga Ticketalert: automatische controle van {LISTING_URL}, elke 5 minuten, "
-                  f"tot en met {long_date(TARGET_TO)}.")
+        footer = "\n".join(f"{a}{link}{b}" for a, link, b in self.footer_lines())
         return "\n\n".join([t for _, t in self.blocks if t] + [footer])
 
     @property
@@ -113,13 +137,13 @@ class Mail:
         body = "".join(h for h, _ in self.blocks)
         brand = table(
             f'<tr><td style="font-family:{FONT};font-size:12px;font-weight:800;letter-spacing:.16em;color:{NAVY}">'
-            f'MÁLAGA CF <span style="color:{SKY}">TICKETALERT</span></td>'
+            f'{esc(BRAND[self.clubs])} <span style="color:{SKY}">TICKETALERT</span></td>'
             f'<td align="right" style="font-family:{FONT};font-size:12px;color:{MUTED}">{esc(long_date(now()))}'
             f'</td></tr>')
+        lines = "<br>".join(f'{esc(a)}<a href="{esc(link)}" style="color:{MUTED}">{esc(link_host(link))}</a>{esc(b)}'
+                            for a, link, b in self.footer_lines())
         footer = (f'<div style="font-family:{FONT};font-size:12px;line-height:1.6;color:{MUTED};text-align:center">'
-                  f'Automatische controle van <a href="{esc(LISTING_URL)}" style="color:{MUTED}">'
-                  f'entradas.malagacf.com</a>, elke 5 minuten, tot en met {esc(long_date(TARGET_TO))}.<br>'
-                  f'Kaarten koop je altijd zelf op de officiële site van Málaga CF.</div>')
+                  f'{lines}<br>Kaarten koop je altijd zelf op de officiële site van de club.</div>')
         return (
             f'<!doctype html><html lang="nl"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -399,30 +423,43 @@ def fmt_minutes(minutes: int) -> str:
     return f"{hours} u {rest:02d} min" if rest else f"{hours} uur"
 
 
-def status_mail(rows: list[Row], p: Pattern, fixtures: list[tuple], failures_this_week: int,
-                last_change: str | None, coverage: dict) -> Mail:
-    """coverage: {"since", "checks", "longest_gap" (minutes)} since the previous status mail."""
+def status_mail(season: tuple | None, union: tuple | None, failures_this_week: int, last_change: str | None,
+                coverage: dict) -> Mail:
+    """season: (rows, pattern, fixtures) while the Málaga watch runs; union: (Union state, fixture,
+    last Union change) while the Union watch runs. coverage: {"since", "checks", "longest_gap"
+    (minutes)} since the previous status mail."""
     since = datetime.fromisoformat(coverage["since"])
     expected = max(1, round((now() - since) / CHECK_EVERY))
     gap = coverage["longest_gap"]
     healthy = not failures_this_week and gap * 60 <= GAP_ALERT.total_seconds()
-    mail = Mail("Weekstatus Málaga Ticketalert",
-                f"{coverage['checks']} controles sinds {fmt_dt(since)}. Overzicht van de afgelopen week.")
+    clubs = frozenset({MALAGA} if season else set()) | frozenset({UNION} if union else set())
+    mail = Mail("Weekstatus Ticketalert",
+                f"{coverage['checks']} controles sinds {fmt_dt(since)}. Overzicht van de afgelopen week.",
+                clubs=clubs or frozenset({MALAGA}))
     mail.add(*hero("Weekstatus", "Alles werkt naar behoren" if healthy else "De controle draait, met haperingen",
                    "Deze update komt elke maandag. Geen maandagmail? Dan is er iets mis."))
     mail.add(*stats([(f"{coverage['checks']} / {expected}", f"controles uitgevoerd / verwacht sinds {fmt_dt(since)}"),
                      (fmt_minutes(gap), "langste tijd zonder controle"),
                      (str(failures_this_week), "mislukte controles, afgelopen 7 dagen")]))
-    mail.add(*paragraph(f"Laatste wijziging op de site: {last_change or 'geen deze week'}."))
-    return season_sections(mail, rows, p, fixtures)
+    if season:
+        mail.add(*paragraph(f"Laatste wijziging bij Málaga: {last_change or 'geen deze week'}."))
+    if union:
+        mail.add(*paragraph(f"Laatste wijziging bij Union: {union[2] or 'geen deze week'}."))
+    if season:
+        season_sections(mail, *season)
+    if union:
+        for block in union_overview(union[0], union[1]):
+            mail.add(*block)
+        mail.add(row("", "padding:32px 0 0"), "")
+    return mail
 
 
 def gap_mail(last: datetime, at: datetime) -> Mail:
     minutes = round((at - last).total_seconds() / 60)
-    mail = Mail(f"Onderbreking Málaga Ticketalert: {fmt_minutes(minutes)} geen controle",
+    mail = Mail(f"Onderbreking Ticketalert: {fmt_minutes(minutes)} geen controle",
                 "De controles liepen een tijd niet. Ze draaien weer.")
     mail.add(*hero("Onderbreking", f"{fmt_minutes(minutes)} lang geen controle",
-                   f"Van {fmt_dt(last)} tot {fmt_dt(at)} is de kaartensite niet gecontroleerd.", alarm=True))
+                   f"Van {fmt_dt(last)} tot {fmt_dt(at)} zijn de kaartensites niet gecontroleerd.", alarm=True))
     mail.add(*paragraph("De controles draaien weer. Wat in die tijd online kwam, haalt deze controle alsnog "
                         "in: een nieuwe wedstrijd krijg je meteen in een aparte mail. De oorzaak ligt bij "
                         "GitHub Actions (vertraagde of overgeslagen runs); kijk bij Actions → Check als dit "
@@ -430,17 +467,19 @@ def gap_mail(last: datetime, at: datetime) -> Mail:
     return mail.add(row("", "padding:32px 0 0"), "")
 
 
-def failure_mail(failures: int, error: str) -> Mail:
-    mail = Mail("Storing Málaga Ticketalert", "De controle van de kaartensite mislukt al een uur.")
-    mail.add(*hero("Storing", "De controle mislukt al een uur", alarm=True))
+def failure_mail(failures: int, error: str, club: str = "Málaga") -> Mail:
+    mail = Mail(f"Storing {club} Ticketalert", f"De controle van de kaartensite van {club} mislukt al een uur.",
+                clubs=frozenset({UNION if club == "Union" else MALAGA}))
+    mail.add(*hero("Storing", f"De controle van {club} mislukt al een uur", alarm=True))
     mail.add(*paragraph(f"{failures} controles op rij zijn mislukt. Laatste foutmelding: {error}. "
                         "Je krijgt automatisch bericht zodra het weer werkt."))
     return mail.add(row("", "padding:32px 0 0"), "")
 
 
-def recovered_mail(failures: int) -> Mail:
-    mail = Mail("Hersteld: Málaga Ticketalert werkt weer", "De controle van de kaartensite werkt weer.")
-    mail.add(*hero("Hersteld", "De controle werkt weer"))
+def recovered_mail(failures: int, club: str = "Málaga") -> Mail:
+    mail = Mail(f"Hersteld: {club} Ticketalert werkt weer", f"De controle van de kaartensite van {club} werkt weer.",
+                clubs=frozenset({UNION if club == "Union" else MALAGA}))
+    mail.add(*hero("Hersteld", f"De controle van {club} werkt weer"))
     mail.add(*paragraph(f"Na {failures} mislukte controles lukt het weer om de kaartensite te lezen."))
     return mail.add(row("", "padding:32px 0 0"), "")
 
@@ -458,10 +497,163 @@ def queue_mail() -> Mail:
 
 def finished_mail(rows: list[Row], p: Pattern, fixtures: list[tuple]) -> Mail:
     mail = Mail("Málaga Ticketalert gestopt: het seizoensoverzicht", "Het weekend is voorbij; dit is wat we zagen.")
-    mail.add(*hero("Afgerond", "De ticketalert is gestopt",
+    mail.add(*hero("Afgerond", "De ticketalert voor Málaga is gestopt",
                    f"Het weekend van {fmt_date(TARGET_FROM)} is voorbij. Dit is wat we het hele seizoen zagen."))
-    mail.add(*paragraph("De GitHub-workflow kan nu uit: Actions → Check → Disable workflow."))
+    mail.add(*paragraph(f"De controle voor Union loopt door tot en met {long_date(UNION_TARGET_TO)}."))
     return season_sections(mail, rows, p, fixtures)
+
+
+# --- Union ----------------------------------------------------------------------------------
+
+def link_list(items: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """Bullets of (text, link label, url); the link may be left empty."""
+    out_h, out_t = [], []
+    for text, label, url in items:
+        link = (f' <a href="{esc(url)}" style="color:{SKY};font-weight:700;text-decoration:none">{esc(label)}'
+                f'&nbsp;&rarr;</a>') if url else ""
+        out_h.append(f'<tr><td valign="top" width="18" style="padding:6px 0;font-family:{FONT};font-size:14px;'
+                     f'line-height:1.6;color:{SKY}">&bull;</td><td style="padding:6px 0;font-family:{FONT};'
+                     f'font-size:14px;line-height:1.6;color:{TEXT}">{esc(text)}{link}</td></tr>')
+        out_t.append(f"- {text}" + (f" {label}: {url}" if url else ""))
+    return row(table("".join(out_h)), "padding:10px 32px 0"), "\n".join(out_t)
+
+
+def fixture_text(fx: u.Fixture | None) -> str:
+    if not fx:
+        return "Union – Antwerp valt in het weekend van 16 tot en met 18 april 2027. Dag en aftrap volgen."
+    when = f"{long_date(fx.day)} om {fx.kickoff} uur" if fx.kickoff else f"{long_date(fx.day)}. De aftrap is nog niet bekend"
+    return f"Union – Antwerp staat op de kalender voor {when}."
+
+
+def presale_info(fx: u.Fixture | None) -> list[tuple[str, str]]:
+    return [section("Zo koop je kaarten bij Union"), link_list([
+        ("Abonnees en Union+-leden kopen eerst. Union+ kost €40 per persoon per seizoen, en in die voorverkoop "
+         "koop je alleen voor andere leden.", "Uitleg Union+", UNION_FAQ_URL),
+        ("De vrije verkoop begint 1 week voor de wedstrijd, en alleen als er dan nog kaarten over zijn.",
+         "Ticketinfo", UNION_TICKETING_URL),
+        ("Kopen kan alleen met een account in de Union-winkel, dat je eens per jaar verifieert met itsme of Onfido.",
+         "Union-winkel", u.SHOP_URL),
+        (fixture_text(fx), "Kalender", u.CALENDAR_URL),
+    ])]
+
+
+def union_card(p: u.Product, label: str) -> tuple[str, str]:
+    target = u.is_target(p.name)
+    color = RED if target else SKY
+    where = ("op de voorpagina van de winkel, zichtbaar voor iedereen" if p.public
+             else "nog niet op de voorpagina van de winkel")
+    meta = f"{u.category_nl(p.category)} · {where}"
+    tags = pill(label, RED, RED_SOFT) + (f"&nbsp; {pill('Ons weekend', RED, RED_SOFT)}" if target else "")
+    body = (f'<div style="margin-bottom:8px">{tags}</div>'
+            f'<div style="font-family:{FONT};font-size:19px;line-height:1.3;font-weight:800;color:{INK}">'
+            f'{esc(u.display(p.name))}</div>'
+            f'<div style="margin-top:4px;font-family:{FONT};font-size:14px;color:{MUTED}">{esc(meta)}</div>'
+            f'<div style="margin-top:18px">{button("Naar de Union-winkel", p.url, color)}</div>')
+    card = table(f'<tr><td valign="top" style="padding:18px 20px 20px">{body}</td></tr>',
+                 f"border:{'2px' if target else '1px'} solid {RED if target else LINE};border-radius:12px")
+    text = "\n".join([label, u.display(p.name), meta, f"Winkel: {p.url}"])
+    return row(card, "padding:22px 32px 0"), text
+
+
+def union_new_mail(new: list[u.Product], public: list[u.Product], fx: u.Fixture | None) -> Mail:
+    """new: products that just appeared in the shop; public: known ones that just got a box on the
+    front page."""
+    items = new + public
+    first = next((p for p in items if u.is_target(p.name)), items[0])
+    alarm = u.is_target(first.name)
+    more = f" (+{len(items) - 1})" if len(items) > 1 else ""
+    name = u.display(first.name)
+    if first in new:
+        subject = f"Nieuw online bij Union: {name}{more}"
+        sub = "Deze wedstrijd staat sinds zojuist in de Union-winkel. Meestal kopen eerst abonnees en Union+-leden."
+    else:
+        subject = f"Nieuw online bij Union: {name} nu zichtbaar voor iedereen{more}"
+        sub = ("Deze wedstrijd staat nu op de voorpagina van de winkel, voor iedereen zichtbaar. Waarschijnlijk is "
+               "de vrije verkoop begonnen.")
+    if alarm:
+        subject = f"Antwerp-alarm! {subject}"
+        sub = f"Dit is de wedstrijd van ons weekend in Brussel. {sub} Log in en kijk of je al kunt kopen."
+    mail = Mail(subject, sub, clubs=frozenset({UNION}))
+    mail.add(*hero("Antwerp-alarm" if alarm else "Nieuw bij Union", name, sub, alarm=alarm))
+    for p in new:
+        mail.add(*union_card(p, "Nieuw in de winkel"))
+    for p in public:
+        mail.add(*union_card(p, "Nu voor iedereen"))
+    for block in presale_info(fx):
+        mail.add(*block)
+    return mail.add(row("", "padding:32px 0 0"), "")
+
+
+def union_table(ustate: dict) -> tuple[str, str]:
+    """The matches that came into the shop since the start, in order of appearance."""
+    seen = sorted((s for s in ustate.get("products", {}).values() if not s.get("baseline")),
+                  key=lambda s: s["first_seen"])
+    if not seen:
+        return paragraph("Sinds de start is er nog geen nieuwe wedstrijd in de Union-winkel gekomen.")
+    th = (f'style="padding:12px 8px 8px;font-family:{FONT};font-size:11px;font-weight:700;letter-spacing:.08em;'
+          f'text-transform:uppercase;color:{MUTED};border-bottom:1px solid {LINE};text-align:left"')
+    td = f'style="padding:12px 8px;font-family:{FONT};font-size:13px;color:{TEXT};border-bottom:1px solid {LINE}"'
+    out_h, out_t = [], []
+    for s in seen:
+        shop = fmt_dt(datetime.fromisoformat(s["first_seen"]))
+        public = fmt_dt(datetime.fromisoformat(s["public_since"])) if s.get("public_since") else "nog niet"
+        out_h.append(f'<tr><td {td}><div style="font-weight:700;color:{INK}">{esc(u.display(s["name"]))}</div>'
+                     f'<div style="color:{MUTED};font-size:12px">{esc(u.category_nl(s["category"]))}</div></td>'
+                     f'<td {td}>{esc(shop)}</td><td {td}>{esc(public)}</td></tr>')
+        out_t.append(f"- {u.display(s['name'])}: in de winkel sinds {shop}, voor iedereen sinds {public}")
+    h = table(f'<tr><th {th}>Wedstrijd</th><th {th}>In de winkel</th><th {th}>Voor iedereen</th></tr>'
+              + "".join(out_h))
+    return row(h, "padding:4px 32px 0"), "\n".join(out_t)
+
+
+def union_overview(ustate: dict, fx: u.Fixture | None) -> list[tuple[str, str]]:
+    return [section("Union: nieuw in de winkel"), union_table(ustate), *presale_info(fx)]
+
+
+def union_welcome_mail(ustate: dict, fx: u.Fixture | None) -> Mail:
+    mail = Mail("Union Ticketalert staat aan",
+                "Vanaf nu hoor je het direct als Union een wedstrijd in de winkel zet.", clubs=frozenset({UNION}))
+    mail.add(*hero("Systeem actief", "De ticketalert voor Union staat aan",
+                   "Voor Union – Antwerp, in het weekend van 16 tot en met 18 april 2027."))
+    mail.add(*paragraph(
+        "Elke vijf minuten kijken we in de winkel van Union Saint-Gilloise. Zet de club er een nieuwe "
+        "thuiswedstrijd, Europese wedstrijd of bekerwedstrijd in, dan krijg je meteen een mail. Komt zo'n "
+        "wedstrijd daarna op de voorpagina van de winkel, zichtbaar voor iedereen, dan krijg je er nog een. "
+        "Voor Union – Antwerp volgt een aparte alarmmelding."))
+    mail.add(*paragraph(
+        "Zonder in te loggen laat de winkel niet zien wie al kan kopen. De eerste mail valt waarschijnlijk samen "
+        "met de start van de voorverkoop voor abonnees en Union+-leden. Log dan zelf in om te kijken."))
+    count = sum(1 for s in ustate.get("products", {}).values() if s.get("listed"))
+    mail.add(*paragraph(f"Nu staan er {count} producten in de winkel, vooral al gespeelde wedstrijden. Die tellen "
+                        "niet als nieuw."))
+    for block in presale_info(fx):
+        mail.add(*block)
+    return mail.add(row("", "padding:32px 0 0"), "")
+
+
+def union_finished_mail(ustate: dict, fx: u.Fixture | None) -> Mail:
+    mail = Mail("Union Ticketalert gestopt", "Het weekend in Brussel is voorbij; dit is wat we zagen.",
+                clubs=frozenset({UNION}))
+    mail.add(*hero("Afgerond", "De ticketalert voor Union is gestopt",
+                   "Het weekend van Union – Antwerp is voorbij. Dit is wat we in de winkel zagen."))
+    mail.add(*paragraph("Beide controles zijn nu klaar. De GitHub-workflow kan uit: Actions → Check → "
+                        "Disable workflow."))
+    mail.add(*section("Union: nieuw in de winkel"))
+    mail.add(*union_table(ustate))
+    return mail.add(row("", "padding:32px 0 0"), "")
+
+
+def combine(mails: list["Mail | None"]) -> "Mail | None":
+    """One mail for everything a check found, so a check never sends two at once."""
+    mails = [x for x in mails if x]
+    if len(mails) <= 1:
+        return mails[0] if mails else None
+    clubs = frozenset().union(*(x.clubs for x in mails))
+    prefix = "Málaga + Union: " if clubs == {MALAGA, UNION} else ""
+    out = Mail(prefix + " · ".join(x.subject for x in mails), " ".join(x.preheader for x in mails), clubs=clubs)
+    for x in mails:
+        out.blocks += x.blocks
+    return out
 
 
 # --- sending ---------------------------------------------------------------------------------

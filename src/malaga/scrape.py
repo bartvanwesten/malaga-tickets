@@ -92,9 +92,19 @@ def parse_when(text: str) -> datetime | None:
     return datetime(year, month, day, hour, minute, tzinfo=TZ)
 
 
+def is_waiting_room(tree: HTMLParser) -> bool:
+    """Koobin's waiting room page ("Cua virtual") served on the ticket site's own address, without
+    the redirect to queue.koobin.com. Seen 3-4 Dec 2026 for an hour, logged as errors back then."""
+    title = _text(tree.css_first("title")).lower()
+    return (title in ("cua virtual", "cola virtual", "virtual queue") or bool(tree.css_first(".blocCua"))
+            or any("waitingrooms.js" in (s.attributes.get("src") or "") for s in tree.css("script[src]")))
+
+
 def parse_listing(html: str) -> list[Event]:
     tree = HTMLParser(html)
     if not tree.css_first(".gridGen, #contingut"):
+        if is_waiting_room(tree):
+            raise QueueActive("waiting room page on the listing address", page=html)
         raise ScrapeError("event grid not found: page layout changed?", page=html)
     events = []
     for card in tree.css("div.gFitxaGen[id^='gFitxaGen_']"):

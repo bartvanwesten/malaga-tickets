@@ -66,3 +66,18 @@ def test_event_links_without_a_card_still_count():
 def test_cards_and_links_agree_on_the_real_page():
     events = parse_listing(FIXTURES.joinpath("listing_en.html").read_text(encoding="utf-8"))
     assert [ev.id for ev in events] == ["2304"]  # no duplicate from the link fallback
+
+
+def test_waiting_room_page_on_the_listing_address():
+    """3-4 Dec 2026: Koobin served its waiting room ("Cua virtual") on the listing address itself."""
+    page = ('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cua virtual</title>'
+            '<script src="js/waitingrooms.js"></script></head><body><main class="main">'
+            '<div class="blocCua">Cola virtual</div></main></body></html>')
+    with pytest.raises(QueueActive):
+        parse_listing(page)
+    try:
+        parse_listing("<html><body>Maintenance</body></html>")
+    except QueueActive:
+        raise AssertionError("an unknown page is not the waiting room")
+    except Exception:
+        pass
