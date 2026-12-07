@@ -495,3 +495,4 @@
 {"at": "2026-12-07T23:08+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA BAJA CENTRAL: available"]}
 {"at": "2026-12-07T23:13+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA ALTA ESQUINA: available"]}
 {"at": "2026-12-07T23:23+01:00", "kind": "queue"}
+{"at": "2026-12-07T23:38+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA BAJA CENTRAL: uitverkocht"]}
