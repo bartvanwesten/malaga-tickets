@@ -492,3 +492,4 @@
 {"at": "2026-12-07T22:53+01:00", "kind": "queue"}
 {"at": "2026-12-07T22:58+01:00", "kind": "queue"}
 {"at": "2026-12-07T23:03+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO MEDIO: available"]}
+{"at": "2026-12-07T23:08+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA BAJA CENTRAL: available"]}
