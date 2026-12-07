@@ -435,3 +435,4 @@
 {"at": "2026-12-07T11:02+01:00", "kind": "union_public", "product": "9810", "name": "RUSG - Club Bruges"}
 {"at": "2026-12-07T11:12+01:00", "kind": "queue"}
 {"at": "2026-12-07T11:22+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA BAJA LATERAL: uitverkocht"]}
+{"at": "2026-12-07T11:52+01:00", "kind": "queue"}
