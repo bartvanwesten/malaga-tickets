@@ -433,3 +433,4 @@
 {"at": "2026-12-07T10:12+01:00", "kind": "union_new", "product": "9810", "name": "RUSG - Club Bruges", "category": "Home Matches", "public": false}
 {"at": "2026-12-07T10:27+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA ALTA ESQUINA: available"]}
 {"at": "2026-12-07T11:02+01:00", "kind": "union_public", "product": "9810", "name": "RUSG - Club Bruges"}
+{"at": "2026-12-07T11:12+01:00", "kind": "queue"}
