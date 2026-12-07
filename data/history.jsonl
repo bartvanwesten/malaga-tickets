@@ -468,3 +468,4 @@
 {"at": "2026-12-07T15:32+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA BAJA CENTRAL: available"]}
 {"at": "2026-12-07T15:52+01:00", "kind": "queue"}
 {"at": "2026-12-07T15:57+01:00", "kind": "queue"}
+{"at": "2026-12-07T16:12+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA ALTA: available"]}
