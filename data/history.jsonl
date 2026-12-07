@@ -461,3 +461,4 @@
 {"at": "2026-12-07T14:27+01:00", "kind": "queue"}
 {"at": "2026-12-07T14:32+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO ALTO: available"]}
 {"at": "2026-12-07T14:42+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO ALTO: uitverkocht"]}
+{"at": "2026-12-07T14:47+01:00", "kind": "queue"}
