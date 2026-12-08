@@ -505,3 +505,4 @@
 {"at": "2026-12-08T11:44+01:00", "event": "2533", "kind": "changed", "changes": ["CURVA BAJA: available"]}
 {"at": "2026-12-08T13:59+01:00", "kind": "queue"}
 {"at": "2026-12-08T14:04+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO MEDIO: available"]}
+{"at": "2026-12-08T16:29+01:00", "kind": "queue"}
