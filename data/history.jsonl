@@ -514,3 +514,4 @@
 {"at": "2026-12-08T17:44+01:00", "kind": "queue"}
 {"at": "2026-12-08T17:49+01:00", "kind": "queue"}
 {"at": "2026-12-08T17:54+01:00", "kind": "queue"}
+{"at": "2026-12-08T19:39+01:00", "event": "2533", "kind": "changed", "changes": ["ANILLO INF CUBIERTO: available"]}
