@@ -532,3 +532,4 @@
 {"at": "2026-12-09T03:10+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA ALTA ESQUINA: uitverkocht"]}
 {"at": "2026-12-09T09:55+01:00", "kind": "queue"}
 {"at": "2026-12-09T12:40+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA ALTA ESQUINA: available"]}
+{"at": "2026-12-09T12:50+01:00", "event": "2533", "kind": "changed", "changes": ["FONDO MEDIO: available"]}
