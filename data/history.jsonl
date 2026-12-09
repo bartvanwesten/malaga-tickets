@@ -537,3 +537,4 @@
 {"at": "2026-12-09T13:10+01:00", "kind": "queue"}
 {"at": "2026-12-09T13:55+01:00", "kind": "queue"}
 {"at": "2026-12-09T14:45+01:00", "kind": "queue"}
+{"at": "2026-12-09T14:50+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA MEDIA LATERAL: available"]}
