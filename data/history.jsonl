@@ -564,3 +564,4 @@
 {"at": "2026-12-10T14:57+01:00", "kind": "queue"}
 {"at": "2026-12-10T15:12+01:00", "kind": "queue"}
 {"at": "2026-12-10T15:17+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA MEDIA LATERAL: vak verdwenen"]}
+{"at": "2026-12-10T15:57+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
