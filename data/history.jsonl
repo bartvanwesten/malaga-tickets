@@ -646,3 +646,5 @@
 {"at": "2026-12-11T10:03+01:00", "kind": "queue"}
 {"at": "2026-12-11T10:13+01:00", "kind": "queue"}
 {"at": "2026-12-11T10:18+01:00", "kind": "queue"}
+{"at": "2026-12-11T10:23+01:00", "kind": "queue"}
+{"at": "2026-12-11T10:23+01:00", "kind": "union_new", "product": "10500", "name": "MD8 UEL | UNION SG - CELTIC FC", "category": "UEFA Europa League", "public": false}
