@@ -751,3 +751,4 @@
 {"at": "2026-12-12T17:00+01:00", "kind": "queue"}
 {"at": "2026-12-12T17:05+01:00", "kind": "queue"}
 {"at": "2026-12-12T17:10+01:00", "kind": "queue"}
+{"at": "2026-12-12T17:15+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA BAJA LATERAL: nieuw vak (blocked, €229,50)", "TRIBUNA BAJA ESQUINA: available", "TRIBUNA BAJA LATERAL: available", "TRIBUNA BAJA CENTRAL: available"]}
