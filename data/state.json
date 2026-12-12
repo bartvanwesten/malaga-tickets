@@ -223,7 +223,7 @@
       "when": "2026-12-12T18:30:00+01:00",
       "url": "https://entradas.malagacf.com/en/malaga-cf---fc-barcelona-20261212-1830",
       "button": "Purchase tickets",
-      "last_seen": "2026-12-12T11:05+01:00",
+      "last_seen": "2026-12-12T12:10+01:00",
       "listed": true,
       "areas": {
         "FONDO ALTO": [
@@ -314,10 +314,10 @@
       "first_area_sold_out": "2026-12-02T12:49+01:00"
     }
   },
-  "last_check": "2026-12-12T11:10+01:00",
+  "last_check": "2026-12-12T12:10+01:00",
   "coverage": {
     "since": "2026-12-07T09:02+01:00",
-    "checks": 1487,
+    "checks": 1499,
     "longest_gap": 6
   },
   "last_error": "vr 4 dec 00:02: event grid not found: page layout changed?",
@@ -327,14 +327,14 @@
       "day": "2027-04-17",
       "kickoff": null
     },
-    "fixture_checked": "2026-12-12T10:30+01:00",
+    "fixture_checked": "2026-12-12T11:30+01:00",
     "products": {
       "9741": {
         "first_seen": "2026-12-05T15:19+01:00",
         "baseline": true,
         "name": "RUSG - LOMMEL SK",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "9808": {
@@ -342,7 +342,7 @@
         "baseline": true,
         "name": "RUSG - KRC Genk",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "9807": {
@@ -350,7 +350,7 @@
         "baseline": true,
         "name": "RUSG - Cercle Bruges",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "9809": {
@@ -358,7 +358,7 @@
         "baseline": true,
         "name": "RUSG - KAA Gent",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "9774": {
@@ -366,7 +366,7 @@
         "baseline": true,
         "name": "RUSG - OH LEUVEN",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "11325": {
@@ -375,7 +375,7 @@
         "public_since": "2026-12-05T15:19+01:00",
         "name": "Olympique Lyonnais-RUSG",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "1085": {
@@ -383,7 +383,7 @@
         "baseline": true,
         "name": "MINI ABO UEL 2026/27",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "10632": {
@@ -391,7 +391,7 @@
         "baseline": true,
         "name": "UEL FC Viktoria Plzeň - RUSG",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "10401": {
@@ -399,7 +399,7 @@
         "baseline": true,
         "name": "MD2 UEL | UNION SG - REAL SOCIEDAD",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "11028": {
@@ -407,7 +407,7 @@
         "baseline": true,
         "name": "Celta Vigo - RUSG",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "10467": {
@@ -415,7 +415,7 @@
         "baseline": true,
         "name": "MD5 UEL | UNION SG - KKS LECH POZNAŃ",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "10863": {
@@ -423,7 +423,7 @@
         "baseline": true,
         "name": "Croky Cup - RUSG X KFC NIJLEN",
         "category": "Croky Cup",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "11193": {
@@ -431,7 +431,7 @@
         "baseline": true,
         "name": "Croky Cup - RUSG X KVC Westerlo",
         "category": "Croky Cup",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true
       },
       "9810": {
@@ -439,7 +439,7 @@
         "baseline": false,
         "name": "RUSG - Club Bruges",
         "category": "Home Matches",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true,
         "public_since": "2026-12-07T11:02+01:00"
       },
@@ -448,7 +448,7 @@
         "baseline": false,
         "name": "MD8 UEL | UNION SG - CELTIC FC",
         "category": "UEFA Europa League",
-        "last_seen": "2026-12-12T11:10+01:00",
+        "last_seen": "2026-12-12T12:10+01:00",
         "listed": true,
         "public_since": "2026-12-11T11:03+01:00"
       }
