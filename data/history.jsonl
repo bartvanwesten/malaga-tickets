@@ -724,3 +724,4 @@
 {"at": "2026-12-12T14:50+01:00", "kind": "queue"}
 {"at": "2026-12-12T14:55+01:00", "event": "2533", "kind": "changed", "changes": ["PREFERENCIA MEDIA CENTRAL: vak verdwenen", "PREFERENCIA BAJA ESQUINA: vak verdwenen", "PREFERENCIA BAJA LATERAL: vak verdwenen", "PREFERENCIA BAJA CENTRAL: vak verdwenen", "TRIBUNA BAJA ESQUINA: vak verdwenen", "TRIBUNA BAJA LATERAL: vak verdwenen", "TRIBUNA BAJA CENTRAL: vak verdwenen"]}
 {"at": "2026-12-12T15:00+01:00", "event": "2533", "kind": "changed", "changes": ["VIP PALCOS PREF: nieuw vak (available, €502,50)"]}
+{"at": "2026-12-12T15:00+01:00", "kind": "queue"}
