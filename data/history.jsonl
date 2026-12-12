@@ -706,3 +706,4 @@
 {"at": "2026-12-12T09:55+01:00", "event": "2533", "kind": "changed", "changes": ["TRIBUNA BAJA CENTRAL: available"]}
 {"at": "2026-12-12T10:45+01:00", "kind": "queue"}
 {"at": "2026-12-12T10:50+01:00", "kind": "queue"}
+{"at": "2026-12-12T11:00+01:00", "kind": "queue"}
