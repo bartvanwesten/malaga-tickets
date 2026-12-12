@@ -223,7 +223,7 @@
       "when": "2026-12-12T18:30:00+01:00",
       "url": "https://entradas.malagacf.com/en/malaga-cf---fc-barcelona-20261212-1830",
       "button": "Purchase tickets",
-      "last_seen": "2026-12-12T08:35+01:00",
+      "last_seen": "2026-12-12T08:40+01:00",
       "listed": true,
       "areas": {
         "FONDO ALTO": [
@@ -314,15 +314,15 @@
       "first_area_sold_out": "2026-12-02T12:49+01:00"
     }
   },
-  "last_check": "2026-12-12T08:35+01:00",
+  "last_check": "2026-12-12T08:40+01:00",
   "coverage": {
     "since": "2026-12-07T09:02+01:00",
-    "checks": 1455,
+    "checks": 1456,
     "longest_gap": 6
   },
   "last_error": "vr 4 dec 00:02: event grid not found: page layout changed?",
   "union": {
-    "failures": 0,
+    "failures": 1,
     "fixture": {
       "day": "2027-04-17",
       "kickoff": null
@@ -453,7 +453,7 @@
         "public_since": "2026-12-11T11:03+01:00"
       }
     },
-    "last_error": "vr 11 dec 08:38: Union: ReadTimeout: The read operation timed out"
+    "last_error": "za 12 dec 08:40: Union: ReadTimeout: The read operation timed out"
   },
   "queue_alerted": "2026-12-12"
 }

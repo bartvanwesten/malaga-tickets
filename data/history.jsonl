@@ -702,3 +702,4 @@
 {"at": "2026-12-11T23:59+01:00", "kind": "queue"}
 {"at": "2026-12-12T00:04+01:00", "kind": "queue"}
 {"at": "2026-12-12T00:09+01:00", "kind": "queue"}
+{"at": "2026-12-12T08:40+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
