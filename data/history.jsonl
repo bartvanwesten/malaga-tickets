@@ -773,3 +773,4 @@
 {"at": "2026-12-15T09:55+01:00", "kind": "queue"}
 {"at": "2026-12-15T10:30+01:00", "kind": "queue"}
 {"at": "2026-12-15T11:00+01:00", "kind": "queue"}
+{"at": "2026-12-15T11:10+01:00", "event": "2575", "kind": "changed", "changes": ["ANILLO INF CUBIERTO: uitverkocht"]}
