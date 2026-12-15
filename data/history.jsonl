@@ -774,3 +774,4 @@
 {"at": "2026-12-15T10:30+01:00", "kind": "queue"}
 {"at": "2026-12-15T11:00+01:00", "kind": "queue"}
 {"at": "2026-12-15T11:10+01:00", "event": "2575", "kind": "changed", "changes": ["ANILLO INF CUBIERTO: uitverkocht"]}
+{"at": "2026-12-15T14:25+01:00", "event": "2575", "kind": "changed", "changes": ["PREFERENCIA BAJA CENTRAL: uitverkocht", "TRIBUNA BAJA ESQUINA: uitverkocht", "TRIBUNA BAJA LATERAL: uitverkocht", "TRIBUNA BAJA CENTRAL: uitverkocht"]}
