@@ -783,3 +783,4 @@
 {"at": "2026-12-15T18:15+01:00", "event": "2575", "kind": "changed", "changes": ["CURVA ALTA: uitverkocht"]}
 {"at": "2026-12-15T18:15+01:00", "event": "2575", "kind": "sold_out"}
 {"at": "2026-12-16T08:01+01:00", "kind": "queue"}
+{"at": "2026-12-16T14:41+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
