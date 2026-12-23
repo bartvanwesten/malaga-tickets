@@ -842,3 +842,4 @@
 {"at": "2026-12-22T20:38+01:00", "kind": "queue"}
 {"at": "2026-12-22T22:59+01:00", "event": "2575", "kind": "changed", "changes": ["FONDO ALTO: available"]}
 {"at": "2026-12-22T23:14+01:00", "event": "2575", "kind": "changed", "changes": ["FONDO ALTO: uitverkocht"]}
+{"at": "2026-12-23T09:15+01:00", "event": "2575", "kind": "changed", "changes": ["TRIBUNA BAJA ESQUINA: available"]}
