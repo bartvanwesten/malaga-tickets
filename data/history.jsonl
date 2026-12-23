@@ -852,3 +852,4 @@
 {"at": "2026-12-23T14:55+01:00", "event": "2575", "kind": "changed", "changes": ["PREFERENCIA MEDIA LATERAL: uitverkocht"]}
 {"at": "2026-12-23T15:20+01:00", "kind": "queue"}
 {"at": "2026-12-23T15:45+01:00", "kind": "queue"}
+{"at": "2026-12-23T16:00+01:00", "event": "2575", "kind": "changed", "changes": ["TRIBUNA ALTA CENTRAL: available"]}
