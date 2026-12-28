@@ -906,3 +906,4 @@
 {"at": "2026-12-27T18:48+01:00", "event": "2575", "kind": "changed", "changes": ["TRIBUNA BAJA LATERAL: uitverkocht"]}
 {"at": "2026-12-27T19:28+01:00", "event": "2575", "kind": "changed", "changes": ["FONDO ALTO: uitverkocht"]}
 {"at": "2026-12-27T20:28+01:00", "event": "2575", "kind": "changed", "changes": ["PREFERENCIA ALTA CENTRAL: available", "TRIBUNA MEDIA LATERAL: available"]}
+{"at": "2026-12-28T08:39+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
