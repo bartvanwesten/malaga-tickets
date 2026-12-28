@@ -908,3 +908,4 @@
 {"at": "2026-12-27T20:28+01:00", "event": "2575", "kind": "changed", "changes": ["PREFERENCIA ALTA CENTRAL: available", "TRIBUNA MEDIA LATERAL: available"]}
 {"at": "2026-12-28T08:39+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
 {"at": "2026-12-28T08:49+01:00", "kind": "queue"}
+{"at": "2026-12-28T09:24+01:00", "kind": "queue"}
