@@ -932,3 +932,4 @@
 {"at": "2026-12-28T23:25+01:00", "event": "2575", "kind": "changed", "changes": ["FONDO BAJO: available", "ANILLO INF CUBIERTO: available"]}
 {"at": "2026-12-28T23:30+01:00", "kind": "queue"}
 {"at": "2026-12-29T07:59+01:00", "kind": "gap", "since": "2026-12-29T06:26+01:00", "minutes": 93}
+{"at": "2026-12-29T08:39+01:00", "kind": "union_error", "error": "Union: ReadTimeout: The read operation timed out"}
